@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Automation — Zeeshan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --surface2: #1c2030;
+    --border: #2a2f42;
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    padding: 32px 16px;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  header { margin-bottom: 40px; }
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--text) 40%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .subtitle { color: var(--muted); font-size: 13px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title span { color: var(--accent); font-size: 16px; }
+
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+  input, textarea, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color .2s;
+    margin-bottom: 14px;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 140px; line-height: 1.7; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:520px) { .row { grid-template-columns: 1fr; } }
+
+  /* Mode toggle */
+  .mode-toggle { display: flex; gap: 0; margin-bottom: 20px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .mode-btn {
+    flex: 1; padding: 10px; background: var(--surface2);
+    border: none; color: var(--muted); font-family: var(--font-mono);
+    font-size: 12px; cursor: pointer; transition: all .2s; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .mode-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+  /* Recipients area */
+  #recipients-area { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .recipient-row { display: flex; gap: 8px; align-items: center; }
+  .recipient-row input { margin-bottom: 0; flex: 1; }
+  .del-btn {
+    background: none; border: 1px solid var(--border); color: var(--red);
+    border-radius: 6px; width: 32px; height: 36px; cursor: pointer;
+    font-size: 14px; transition: background .2s; flex-shrink: 0;
+  }
+  .del-btn:hover { background: rgba(248,113,113,.1); }
+  .add-btn {
+    background: none; border: 1px dashed var(--border); color: var(--muted);
+    border-radius: 8px; padding: 8px; width: 100%; cursor: pointer;
+    font-family: var(--font-mono); font-size: 12px; transition: all .2s;
+  }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* File upload */
+  .file-zone {
+    border: 2px dashed var(--border); border-radius: 8px;
+    padding: 20px; text-align: center; cursor: pointer;
+    transition: all .2s; margin-bottom: 14px;
+  }
+  .file-zone:hover, .file-zone.dragover { border-color: var(--accent); background: rgba(79,142,247,.05); }
+  .file-zone .icon { font-size: 28px; margin-bottom: 6px; }
+  .file-zone p { font-size: 12px; color: var(--muted); }
+  .file-zone strong { color: var(--text); font-size: 13px; }
+  #cv-file-input { display: none; }
+
+  /* Progress */
+  #progress-section { display: none; }
+  .progress-bar { background: var(--surface2); border-radius: 20px; height: 6px; overflow: hidden; margin-bottom: 16px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); width: 0%; transition: width .4s; border-radius: 20px; }
+  .log {
+    background: var(--surface2); border-radius: 8px; padding: 12px;
+    max-height: 180px; overflow-y: auto; font-size: 12px; line-height: 1.8;
+  }
+  .log-line { display: flex; gap: 8px; }
+  .log-line .ts { color: var(--muted); flex-shrink: 0; }
+  .log-line.ok .msg { color: var(--green); }
+  .log-line.err .msg { color: var(--red); }
+  .log-line.info .msg { color: var(--yellow); }
+
+  /* Send button */
+  .send-btn {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 10px; color: #fff;
+    font-family: var(--font-head); font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: opacity .2s, transform .1s;
+    letter-spacing: 1px;
+  }
+  .send-btn:hover { opacity: .9; }
+  .send-btn:active { transform: scale(.99); }
+  .send-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Credentials notice */
+  .notice {
+    background: rgba(251,191,36,.06); border: 1px solid rgba(251,191,36,.3);
+    border-radius: 8px; padding: 12px 14px; font-size: 12px;
+    color: var(--yellow); margin-bottom: 20px; line-height: 1.7;
+  }
+  .notice strong { font-weight: 600; }
+
+  /* Stats row */
+  .stats { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .stat { background: var(--surface2); border-radius: 8px; padding: 8px 14px; font-size: 12px; color: var(--muted); }
+  .stat strong { color: var(--text); font-size: 16px; display: block; font-family: var(--font-head); }
+
+  select option { background: var(--surface2); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">📨 Email Automation</div>
+    <h1>Bulk Email Sender</h1>
+    <p class="subtitle">Send personalised internship emails — with or without your CV.</p>
+  </header>
+
+  <!-- Gmail Credentials -->
+  <div class="card">
+    <div class="card-title"><span>🔑</span> Gmail Credentials</div>
+    <div class="notice">
+      <strong>How to get your App Password:</strong><br>
+      Go to <strong>myaccount.google.com</strong> → Security → 2-Step Verification → App passwords → Create one for "Mail". Paste it below. Your real password is NOT used.
+    </div>
+    <div class="row">
+      <div>
+        <label>Your Gmail Address</label>
+        <input type="email" id="sender-email" placeholder="helloworld123@gmail.com">
+      </div>
+      <div>
+        <label>Gmail App Password</label>
+        <input type="password" id="app-password" placeholder="xxxx xxxx xxxx xxxx">
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Type -->
+  <div class="card">
+    <div class="card-title"><span>✉️</span> Email Type</div>
+    <div class="mode-toggle">
+      <button class="mode-btn active" onclick="setMode('with-cv', this)">📎 With CV Attached</button>
+      <button class="mode-btn" onclick="setMode('no-cv', this)">✍️ Without CV</button>
+    </div>
+
+    <!-- CV Upload (shown in with-cv mode) -->
+    <div id="cv-upload-area">
+      <label>Attach CV (PDF)</label>
+      <div class="file-zone" onclick="document.getElementById('cv-file-input').click()" ondragover="dragOver(event)" ondrop="dropFile(event)" ondragleave="this.classList.remove('dragover')">
+        <div class="icon">📄</div>
+        <strong id="file-label">Click to upload or drag & drop</strong>
+        <p>PDF recommended</p>
+      </div>
+      <input type="file" id="cv-file-input" accept=".pdf,.doc,.docx" onchange="fileSelected(this)">
+    </div>
+
+    <label>Email Subject</label>
+    <input type="text" id="subject" value="Voluntary Learning Opportunity — Cybersecurity / IT Student">
+
+    <label>Email Body</label>
+    <textarea id="body"></textarea>
+
+    <div class="notice" style="color:#93c5fd; border-color:rgba(147,197,253,.3); background:rgba(79,142,247,.06);">
+      💡 Tip: Use <strong>[Name]</strong> anywhere in subject or body to personalise each email with the recipient's name.
+    </div>
+  </div>
+
+  <!-- Recipients -->
+  <div class="card">
+    <div class="card-title"><span>👥</span> Recipients</div>
+    <div class="row" style="margin-bottom:8px;">
+      <div>
+        <label>Delay between emails (seconds)</label>
+        <input type="number" id="delay" value="5" min="2" max="60">
+      </div>
+      <div>
+        <label>CSV Import (name, email)</label>
+        <input type="file" id="csv-import" accept=".csv" onchange="importCSV(this)" style="padding:6px;">
+      </div>
+    </div>
+    <div id="recipients-area"></div>
+    <button class="add-btn" onclick="addRecipient()">+ Add Recipient</button>
+  </div>
+
+  <!-- Send -->
+  <div class="stats">
+    <div class="stat"><strong id="stat-total">0</strong>Total</div>
+    <div class="stat"><strong id="stat-sent" style="color:var(--green)">0</strong>Sent</div>
+    <div class="stat"><strong id="stat-failed" style="color:var(--red)">0</strong>Failed</div>
+  </div>
+
+  <div id="progress-section" class="card">
+    <div class="card-title"><span>⚡</span> Sending Progress</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <button class="send-btn" id="send-btn" onclick="startSending()">🚀 Send All Emails</button>
+
+</div>
+
+<script>
+let mode = 'with-cv';
+let cvFile = null;
+let sending = false;
+
+function setMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('cv-upload-area').style.display = m === 'with-cv' ? 'block' : 'none';
+}
+
+function fileSelected(input) {
+  if (input.files[0]) {
+    cvFile = input.files[0];
+    document.getElementById('file-label').textContent = '✅ ' + cvFile.name;
+  }
+}
+
+function dragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('dragover');
+}
+
+function dropFile(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f) {
+    cvFile = f;
+    document.getElementById('file-label').textContent = '✅ ' + f.name;
+    document.getElementById('cv-file-input').files = e.dataTransfer.files;
+  }
+}
+
+function addRecipient(name='', email='') {
+  const area = document.getElementById('recipients-area');
+  const row = document.createElement('div');
+  row.className = 'recipient-row';
+  row.innerHTML = `
+    <input type="text" placeholder="Name (optional)" value="${name}" style="flex:0.4">
+    <input type="email" placeholder="Email address" value="${email}" style="flex:0.6">
+    <button class="del-btn" onclick="this.parentElement.remove(); updateStats()">×</button>
+  `;
+  area.appendChild(row);
+  updateStats();
+  row.querySelectorAll('input').forEach(i => i.addEventListener('input', updateStats));
+}
+
+function importCSV(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split('\n').filter(l => l.trim());
+    lines.forEach(line => {
+      const parts = line.split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+      if (parts.length >= 2) {
+        const [a, b] = parts;
+        const isEmail = s => /\S+@\S+/.test(s);
+        if (isEmail(b)) addRecipient(a, b);
+        else if (isEmail(a)) addRecipient('', a);
+      } else if (parts[0] && /\S+@\S+/.test(parts[0])) {
+        addRecipient('', parts[0]);
+      }
+    });
+  };
+  reader.readAsText(file);
+}
+
+function getRecipients() {
+  const rows = document.querySelectorAll('.recipient-row');
+  return Array.from(rows).map(r => {
+    const inputs = r.querySelectorAll('input');
+    return { name: inputs[0].value.trim(), email: inputs[1].value.trim() };
+  }).filter(r => r.email);
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = getRecipients().length;
+}
+
+function logLine(type, msg) {
+  const log = document.getElementById('log');
+  const now = new Date().toLocaleTimeString('en-GB', {hour12:false});
+  const line = document.createElement('div');
+  line.className = `log-line ${type}`;
+  line.innerHTML = `<span class="ts">[${now}]</span><span class="msg">${msg}</span>`;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+// Convert file to base64
+function toBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+async function sendOneEmail(to, name, subject, body, cvBase64, cvName) {
+  // Build email via EmailJS-free approach using mailto link won't work for bulk
+  // We use a backend-free approach: call a free SMTP relay via fetch
+  // Since we can't run Python here, we'll use smtp.js (smtpjs.com) for browser sending
+
+  const personalised = (text) => text.replace(/\[Name\]/gi, name || to.split('@')[0]);
+  const finalSubject = personalised(subject);
+  const finalBody = personalised(body);
+
+  // Build the email payload for smtp.js
+  const payload = {
+    Host: "smtp.gmail.com",
+    Username: document.getElementById('sender-email').value.trim(),
+    Password: document.getElementById('app-password').value.trim(),
+    To: to,
+    From: document.getElementById('sender-email').value.trim(),
+    Subject: finalSubject,
+    Body: finalBody.replace(/\n/g, '<br>'),
+  };
+
+  if (cvBase64 && cvName) {
+    payload.Attachments = [{
+      name: cvName,
+      data: cvBase64
+    }];
+  }
+
+  return new Promise((resolve) => {
+    window.Email.send(payload).then(msg => {
+      if (msg === 'OK') resolve({ ok: true });
+      else resolve({ ok: false, error: msg });
+    }).catch(err => resolve({ ok: false, error: err.toString() }));
+  });
+}
+
+async function startSending() {
+  if (sending) return;
+  const recipients = getRecipients();
+  if (!recipients.length) { alert('Add at least one recipient!'); return; }
+
+  const senderEmail = document.getElementById('sender-email').value.trim();
+  const appPassword = document.getElementById('app-password').value.trim();
+  if (!senderEmail || !appPassword) { alert('Enter your Gmail and App Password first!'); return; }
+
+  if (mode === 'with-cv' && !cvFile) { alert('Please upload your CV!'); return; }
+
+  sending = true;
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Sending...';
+
+  document.getElementById('progress-section').style.display = 'block';
+
+  let cvBase64 = null;
+  if (mode === 'with-cv' && cvFile) {
+    cvBase64 = await toBase64(cvFile);
+  }
+
+  const subject = document.getElementById('subject').value;
+  const body = document.getElementById('body').value;
+  const delay = parseInt(document.getElementById('delay').value) * 1000;
+
+  let sent = 0, failed = 0;
+
+  logLine('info', `Starting — ${recipients.length} recipient(s), ${delay/1000}s delay`);
+
+  for (let i = 0; i < recipients.length; i++) {
+    const { name, email } = recipients[i];
+    logLine('info', `Sending to ${email}${name ? ' (' + name + ')' : ''}...`);
+
+    const result = await sendOneEmail(email, name, subject, body, cvBase64, cvFile?.name);
+
+    if (result.ok) {
+      sent++;
+      logLine('ok', `✅ Sent to ${email}`);
+    } else {
+      failed++;
+      logLine('err', `❌ Failed: ${email} — ${result.error}`);
+    }
+
+    document.getElementById('stat-sent').textContent = sent;
+    document.getElementById('stat-failed').textContent = failed;
+    document.getElementById('progress-fill').style.width = `${((i+1)/recipients.length)*100}%`;
+
+    if (i < recipients.length - 1) {
+      logLine('info', `Waiting ${delay/1000}s...`);
+      await new Promise(r => setTimeout(r, delay));
+    }
+  }
+
+  logLine('info', `Done! ✅ ${sent} sent, ❌ ${failed} failed.`);
+  btn.textContent = `✅ Done — ${sent} sent`;
+  btn.disabled = false;
+  sending = false;
+}
+
+// Load smtp.js
+const script = document.createElement('script');
+script.src = 'https://smtpjs.com/v3/smtp.js';
+document.head.appendChild(script);
+
+// Init with 3 sample rows
+addRecipient('', '');
+addRecipient('', '');
+addRecipient('', '');
+</script>
+</body>
+</html>
